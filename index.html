@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>48 Hour Review Photos</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f7f5f2; margin:0; padding:24px; color:#2b2b2b; }
+  h1 { font-size: 20px; margin:0 0 4px 0; }
+  p.sub { color:#666; margin-top:0; margin-bottom: 16px; }
+  #controls { position: sticky; top:0; background:#f7f5f2; padding:12px 0; z-index:10; border-bottom:1px solid #ddd; margin-bottom: 16px; }
+  button { background:#c0392b; color:white; border:none; padding:10px 18px; border-radius:6px; font-size:14px; cursor:pointer; }
+  button:hover { background:#a5311f; }
+  #progress { font-size:13px; color:#555; margin-left:12px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
+  .card { background:white; border-radius:8px; padding:6px; box-shadow:0 1px 3px rgba(0,0,0,0.08); text-align:center; }
+  .card img { width:100%; height:150px; object-fit:cover; border-radius:6px; display:block; }
+  .card a { display:block; margin-top:6px; font-size:12px; color:#c0392b; text-decoration:none; }
+  .card a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <h1>48 Hour Review Photos</h1>
+  <p class="sub">75 photos · click "Download All" to save them all to your device</p>
+  <button onclick="downloadAll()">Download All Photos</button>
+  <span id="progress"></span>
+</div>
+
+<div class="grid" id="gallery"></div>
+
+<script>
+const urls = [
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/aRx6zT5p0G5P3J-LJ2v3sQ/W7r7NHr3Yp5WTIleax3Q9TH_zjniVIPZ-wx1Gq1HjnuAUwKGvCAtFYLq2qGJxkIf7WTRV579k8FH3gd2cY0OUtSg1UcBBkyDYyS9YOFnxGI85U5ye-pxXm9zEpKTd7QmOPOXUEhCAtOS7VIY69PhoW4URYpNIkDer1OqrnuHSfQ/TCOFrXkhvd42aqo7lJNAktFomx5848VLIKZNYHkXbh4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/SRVviLKu3HUP9B5M-wCZXA/LEkdbO_YWEj5X01cyIbzil8AsE6iRrw4Ep-DYfldprdWZDjvqhMYRfumSpfdP27JY1LyL3tfLKy8As5s1-pzmYLi4pg5L-6Q76mAY-4mJLNqIKfaisEL1PHch6WAORS9o__IV5_IN4VsHwoIC9zyaw/vF0m1hYQ8OqMAHu2d5BgYKw-Hjy-5CxeS1J5BDnucoU",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/YaRFRNVaXihvJVMQRPf2Cw/KlNZrFp1wi62uPcEtVcjAs2tlnyPAGhAR-oNpKVs2EeR2c3rvdTwmxIUOkgv2aQhSZemIarpq7oHr2OUZIkmCd2G7F-HCL2g85m1xJJoxSXQKl6WaqWOWjqxXifdErN9zTbeSNRdP6NlP3aEumILHw/YZOewCscMIO2ziHzTow4EG-N9XR-ADoREqmqPH0LwBM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/QpmkGpWV41-DuezN-0lhww/klbFSOpOT7qkdJSTez2TfZcgTjUDo4t7mJ--DpQ4hb0BwAPajYqszMcjwykizt40EOxcSLLx28v1nMaCFRmxeYJWvX0_YpG5CSRpBM4nOvy5WG_61JkXen_t9y4YKc7sow4r6FDZL7XVB9qvgraGtw/cvGq4S1FwSCys1_Itq5HTDMpJyDpSPiiqGqjeAd9-g4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Ohe2urGJXQUfuF0YlCT02w/RRLRFFRt5pUIe8ixyixaOrs7K49h6pIbX3h7sswSPcZDYHRSWa3jmgEul01WjY-M4a4b2zMhC9NMh9Ggjt7a-k8BAUmpO7vlTC20_MYtOaXH-BUs2UFKHczVNh_eNry1eku7-EQ7rbMwot1yGBF7DawwfplBbM_PEMN5L0gT0qI/Tpl7lEq2aggeA3KbR6nd9TKY7m_lAqQvoe_0-lQWRms",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/vxv-gUUgJuwN5_XcYmQbtw/i-L8hLlrIMW7_NvId61XeOzL3jUDFR2zr9SzRu4R2RUSGR6huGn6KknxaApneWM-vjZ_PPqNZNw6SemDSKRvWNFwZzWWmmZpSyzM6IAyO-1zgIAMVlQK4GZEaF8cBLmfr0bd7vj3fVOl2XL_m9MNm1uXwcBDzolfpN-G7R09T_E/UVpVjcwEL1sDh-YlbZPVk498JXI8225-LyeHFGFKqa8",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/FuKAsBC_gLdBmlbq7l1p_Q/FYAFrle7vJ-vonkZyEte9ba6xB2JBrDXl9k-ZFep9PWFXxkPprlkpXeNLhveGEpkxixe-orxMbRTIIXksYOH7_EwKS_xCcmDqtKmL00YvculTzVcaqKuz9qa0P6f-mBZ8pSYLr3C3v3cw31bAaxdrf-RKN4cm80jWT1CAk-Bfik/JfAaaZMPH3ROHNQAXI3uXHB47rE--mHnlpD8KSYm4Oc",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/vfiEfCgizYUzs7UiwfHM8g/mQlkVzE2XD7_hgSgP_pB2iywU9cd2jibTZgj-nD5k8O9s7RsmCPeWNpTfGZcr85EqroXM3vj6GRUYPxjhQ4Qa7SA4xqnXihj2t0KhkY5TFyca5k_p1rqfF1_bk2v8LUC57q3JrauWsVECnL_6w-faqyLOfAwUyNEWQSTDRmCXis/S_jdfnPZXz8Ch8DK-vdO8ik6TCpWvO3SfIXkbDr1W1o",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/ItLvqKMShgJHkYx8veab0A/OKe9ZsopopscFoRJEZICp0uojydG4PlQ0Ae1APpttQQZE2HdEeLEML9y3Xw4FJ_W4B_tZf4OPKJLfyprRAQ-mIOZVFYdx_Kq5Rgmge44Ro9JWh01DHcpeGRitPp00JYVqV5OJqcj_novBLUpcrzGb5l5zHQyS1ai1HZ2_8s4Nm8/4uujjQ0kr1ZqUthTrXV_YakRLBF-ViOiSUzzWFsUqnk",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Ep3hTpKvVSlsZhIIvg8qCg/6QnAEmZUtwBjOX8qoKCfuG28D81Di6rZR2ekr9FlGA2X6lG8f6rfhOsovH34QGk1APeJXPzEm0xel0FcRSnjVzJQ4klVIfjswUBmaqhgFXOHzKrFyrTMNmu76QgAR58oB8ey-fdnAXzvdvRZPH68K9ayHb8rX4Y2MRVmJgcYpsM/X6d7vaxfKVUQSg1nx6lyq3wC5d8gyNmrETheoeMKMn0",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/hT6eDi4u8ZtL9b33TmY93Q/DshJ1W-tvZpdrWCDuKpbnSBCzOGF8-gVtm_ANaJw70bvbNTDsJrQ_aUBH-gO3jOYZjW_s3prrtVY708hdc-1ISCEBGFX3amoAgBcHOivtyAc32rT4qxKEaUcpvREIrcsWHIFwFVqgbu2RRAJiuVQnhS2WkhNb-wsMjnnrDNmraE/Lg2VRLo6tFafEMYvsNHVxIeUgO5WnXpJSkxxqoulK6A",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/qPcIPFhLgMTcb4S8DSwZRg/0rL7PkSOXt4k-V0jn2yaH80e-UCFEXelvPPhNZr4xXrkv2hjBvQmg_QNnd4u2NMz0ZPlK1AIwklBHnK8y6rePzWGgu13dHwwzGrEAUjPbwC2ND1XWpC2R24HZGB2VxygFQDur3NdWI90QB_K4K-nGRi7MYAPdVY1W6cBXh9eSs4/_G3SCsJqQFW2ej14svvJZqWngd7O7sowQfMQUfRBCtM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Kf2YsYPl6UxTPMr4x8yi_A/PjTrGz1qw13zOny84Nuik1vZ5hIGkfU_4MSx9y-ZXPL4rU8DAFRDFl9bnlnjKRyXgfY-pk-b-9ExWpIw7wV06Pb7qjJuVDD4Ro60TRfhiSw1UtgA7_D48JgMIHGX0hAFWsZAaJsHTke9ZVuR19dhzGyZjkg_Ak9212QhFbrhWLQ/iB-2NggFSyM3asfbeMIP8Tm0ZMFhOherLZRBEb1L28k",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/eXJhyPEvdvDQN2qv5eOOjQ/WjEIjBhPpW1L5TO_uv2On_tBZS5bLekS9nnAKhLPZ8tY3YHNLfE3GP2EtVsqDhahaX1HH0IuWr5alZ-AjvCeCRw6ZW3tnrv5FfpQuhjAg47iFdvTO38QwAJ7VLtVYw3E76JtWHDMk0LNaej2lyC2kx6EzMikWq1_4rtGmx3_IGw/gN5GaWfTW99_vpxqDaKoy7TJZGVqjERNKceSOlxRpSo",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/ysNKV9NTrMttgaezPzzMpQ/k3TKmgz7HyZ2VctPJovmzo-mPYIU4dAEH8AJy6bhhi51AW2hh40bxdpSYNNoyirU2ohCfgbryq_kqa2ePbWO9NtHsdBiaHU7vqtZx9sqbE6BZjyrafza1LCseTHTdlkZlagLjwU-HhjJFIaPM7HOasIpEs3sTUeRqjdmwGS4Ss8/HRzO_0mtWPpe5Q-M_9BSztH4Z0e6eAHh6d_zg4chERU",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/VKS8_TkHIUS4fikuetQTBw/qxZh5xv2SyyY5eyLeExtjQmgZ3H8bNJwV65Wg1PS38dSytrseeZeQORF2AAHfTlDAUrylDtR-C7_QO23jZg3Z1QzJkKuTGnU2dSuLf-mQyWfP7_CzDy6lwq5b2FfGr2Uep0_1yO_-WGL_nAxAbeUSloujVoHCT_7aKfkX6SGOjs/G8NQsk_HT88IaClBAS5Fi9ulYUPsMpDAnRf48AoyIWw",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/3LfwtHCp48BIwR6UHq20PA/tQdK9ByTKXeOMmj47dww-14gmJGt2_0UxkCkTnRQFv5xHaOIuzVNyEnHQsKOtiCK3KJwlzefggdx-az0SUXQW_5a_hC6_dEsuzzoiHtxN6emV6pF2qg7_NwcpIyb3ZiZ00s3ft4hSyvzFpmsfgtkCg9RhMY7Fy46fG1YZ2bq7MA/asFAFXYK8x0e_FgCgfXfD_BqE3Ili21nu2b7o9Wtu3U",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/zCyKxNS36S1A4ZC-cQ4FXw/juO0nK_ANREbC1iQsR8yyfG6ykFb2Qc4532aNTP6nsVqDPTfSwoUK9BvAgTF0YPIfj1K3hZkY8E5RGWbgC541C60OI4RHrZR603S6k3dDgOI2PD0aHiqrQ9sq1QdztAzVdipqxT0fnVBspO-AKapc-Sg00vxkqeM1gpDPWELoj0/hlbOu8tRWmD9sTV_p_Jt8anneCp1My2NR70YpFPd_sU",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Ol63-o6TXilp1VGQ5M8xCA/GhZUPRhhzJWs9VOOoxgah9V_-rkCjP2cYu0WhORPrmUh6RnISNUn7dsoqEWKdkmwUy1n88VOmPUCzVzp0MGw1MzBFXkU6TZ4YR8cb95WTfPI1UdrJAXsJzR9DYTJNJy5rmzEqNRFTPXOA8hK4f_bLEDAvyaVAPWla3bqunbHa-4/uDADZZ5F-ME8Yd4lrYtp-ODBT1zvDvoVcr2zOg-PfQ8",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/SQLX0jQZdYFCkmzyWVbzww/ZyVQ-0ndsSV4_-pStq-mRC883BzuREuht5pOxuO8MlJxLcgyYHBa2tgxYjGicw1wgsqYUR3Db29QJoalt9plt8RB8NliFTxiYKgo0g0s7UXJA0Q4srHRm-N4D6QrTg2yECvs2OtsEg1evPuSjB2rKmZpDrPmpe8MiWlGNpmMnNA/Rw6lQxP-hHp_aruH5JLk6q4X4H1eerMdNkAj4zvsFWU",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/SuWIfhSI-Bxw1tNSD8WUiA/ofXThFVrhQQPKPhUebo8vUmP33WeF-xCvaUr2Ch9-fP_IdYqevLeqFP30rqDZ6Tawh9VucpStaJurvDlmzgW1CIqo7nm4oAM7a29lYs_K2XzigUAbfcQpxLmVpqlgQAVWizr78lNQ6TLG8f51mLmdbKj0P5PsletygyCnCUITdQ/xkq8tBRM7byL-zGuwiNonpsZ9Hk8oe5jEmYwzowch4w",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/bRrFVkL4zB4-DBMcDTJYAA/UBcUu4Hk3BD1dT5WqqMAXOmd8ZuiIeIan5j3GjApSEEyqXR70OYtLermGdGek4WinZXN_Pwmr56MMipg3jHuAiYUTaiykogsvQVlfaGVoy-7-coo4bLl-hG9e1W_96AmQwKEFXGPK-qGlrcyU470GiMtsaz3J4ePGrN-kVBA7gA/hm4xi7SJicKZTKp2OcFPVIJnii5kiJiV5b3itjmpNV4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/kC6tKh-3sbrCBrg-oB2-MA/SkceNMQYYgLIPMqTecpO0HN-zLJFxUkrPGcSVWytRTsBrHi9-iL3Y9DLGA2eYCsuHkpLPCWWAQcJaxy0NGwQf-tI9yBE4ee-UjxHWTBegCGg94T-KIGvnAs_QcedBe3tyNzH2Ef5nXkyh0STV6TSjgraModPzRXUe-4tZKUMhww/0EPFqnglHXyHQYSp11ondsN-f-ph6wokAqV7cCVqIfY",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/lXCjEm0b1hhwpr7pBy0aaA/4_2am3BhPI4pV9nwUXeQrWz42glEfu6cNzDv_F5DxJAjppNXbUxvcfyqjG3m-NhkKziPHxonn6VWVZ3SjatytY9H3GCMjG2aRwapx1eSMvmJmBHs_UNfq6WaH_OnD0RuzIEqJuExX4kKI5Q03BtAWLK2SKEKXIGX8IVoTWcKID8/8dy2yUpuZmTxMJv96hnlZHwM8fmRcovBq2MIepWpIxs",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/vcFC3x3lpanwotjQJ18n5Q/HIdeGMSMLvVQ2ND-xAaUiYWyIHVc8V1U-qc_DckxqGAY67VPSTvypdwxSOktohzrR7ySYui0_I-tZIptBk6Qxi2HHGwSTaX_5OHlXUXM_i1WwZe1MwtbsyJ-XNC-dT1pvrqHjCKVn0dzi78T93WfR7Weu9cTkM0M0bc1gxbWvuk/xukW4Ff3qSmAeyLtLBX_DXfeI3aW1pxzyizxGBdC2uM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/olXslxxGvQxYMJYThiPjrQ/J2vZVYUkdiWCFHxk80QbDxTTH9bWKfu6oIHwNkHUPOP-ScpB_FcMIx26tTBBJa37MkwyVIfYlnH7OYfKj5yAAwH2W3YWj9pYIjXBP05DcTa4Hp4_vicDxWH-RX45p4jEg9SLnrDBIfls2kGrqDLOvAqMlk1W6SEFYDJKOfhDgZ4/edCCN9BE9SJBSXObQPGGugP3_ZJQ0i5zI40u9lOKHVM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/BjqoZ_rIiKGvdjXiHi0twA/JLHqmHZoYKu01XVVRPtY17aeIk96-Fz0b4oPwle0Uita-ehJU-AqCuAdV6DeymQrkrtESmlBtHBd3umFgLyTVcSqYD6ccWdNLsQsFDapsSNi8V4R21sestcRnMLbfgC_enqRx14C8M57I-3O2dKPY0dLWUeDbz0Rn2tHK9Qevyg/cZC-kpy_mZ4OWcIvLC9TL0qrXANRzg7FUyS2apyhrC8",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/0f9DJjsA7HUMu0JEdrNRyA/5YNFE_DASrVsHJ37kux7FSLk__oFYNX_-9BGaWDeikEuWazX-bYPDTkFkmo_wmFci5voZGYlHtxAf5_zOKN4jfIj--Ll_3U-9Jaqy5112TcfW3QcL69EJLtNCFAO8WXfVDhId8grN66Q_ARvZRm13-Fa95XdQE5fdBJsDdQFHho/iBE-xwphKa6Fz7NU_pCndpT_gnbJOjPRfdfS7qFMIp8",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/DJNZtXsHk-_txG_M6px5Iw/bHiVBKgog-ejNakeEJ6M-GR7dego-IrlkWXBS8DdgWj8V-U_EIyszsH8fBD4p-lNTH6-optVutjHaYWeEsGtixHJT71CDE0mmMq_60alp-6aH_tPUgsDQWDdV84uN1A0dqYtRf1j0YtRxOEAFnLO4hZtM1HGCe_Oea2avrgqjlM/ZYstOONoUB7AQ0WcdBcgkD1AD0uRigcXVj9WZTd5z5A",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/PaS6TC0dNzyrKJSxhfr42g/DwZeRuDKFSxfSPriKEtCQUbtxfc8x7GEm9RMxAkivVn_unwzNEh0koKOQ6fBQfYo1nbitq3xZVx053WEggkJs63CHXMC-S1azL2EphhV68xMw2B162ehawxyRVF4FJHHJid052uuC7rTpww_xwFKKyT5gFZ57PlKpQ8_6V7xW14/5Kfa1IW9LxhTcSupaBNsJ0UHboY4j1yIZvL9-jdv9yo",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/4szn8c91JQK7aK66ywg5bQ/-htNBCp_8blIGfBLV8dfuI0cRVuOdRWtpbRzbuaMYHHWYQKjHa0Nc13IbA50lQ4-G6MqSlTD3eK4DO7_zTI3mbop8aHRcQI5OtJt2Ng5OtZJoW94TcBuezyN40fURsWkwJblce96h25xUnvLdmPjpOletnC9hs-ZhQ7hP4rRHVE/AZrzEnZ-2oKwSSKWO7e0DQNmAUVjaMoUUsDgbFRAUtc",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/3ZtPP9JtOD69XmhWcgn0Wg/599X5iNt_QOF27GJS0Zwpe2-4B7_WPNmTRsIEZx5L9ROCwJXrd0Y9othTDDI2ZeiOGyJ_SCUeHoJuf04tf8xbyTTREuArKeFIWClO3KGWR1qo3NOIUpvSfO3vjVG5mKPQr3zwoDMom_zMeBfOmDgM_KDA8bmvRxH-JXFgftHZD8/OLPBSlpeHIUKMvw6zUxFsBOfkbwg6l6rXoAo-S3-k44",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/K2uClu-cA6HxFQp8mMz8Lg/2QPCPJebxtLmvyk4SU78ziA0DUMGS9DKg5FZ18FcPw0fQzWnWNWzKFK_pzuEM4TQnPFbFxKwYiA7EAvkN36cpFe1n3L2hlYkg5YgUtTfCtPT2g0zaqf9otq5EqdXItboM6LWu_YW2Y68jqGFqlxuvV-TtBRPLHuJz8BvFjRy-9E/Yza5e-nWR2cZ6bk0794dL4IQYJHUkecuIoKQpvKgW7E",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/dbQxNC73CWdxiwXeZlfDig/w7fJad22rQ5imLsX0dsZjWiasGvKIrRuP6bYFvZuJh-AX07x89vFTK71YIuJtOhBujrLaQBY4iZEFdS8tRFP6ZHVHnM_8iXK-p_T3ifU-bXhZ63XtsB1a0Ki-vphb6qhMh11UoG3N7RrkRsPk3hb2q1txcLcl43TT-5H4lTCyOM/mfQ7cAEdbSickcTCWKbn8h8mi3Ir_RdHVAEnP5e3QOA",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/oP-yHeCI2KLWnP0vrDiZhg/LxTDWSCdmj9JcVTU5AicnGHWixdQrt3QZzCPz6Hvh7qve4r8Q-Drv66kyqUxUb4Vi4MMZUUq3joBOpOeNPkbvHy9XtlQMNI8aFE2TX92P9KaqoIinLwlc1hDbYWmwytBFSx-MyolMJolMFeiq9nmn16Ruhvb_SzgSshcH0MmuAQ/IU-7siPWk2TpzrZoXnSZn_mauwTVyhm-ESNbfD13Al4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/zPHw6SQNTCWx9TEZXLq25g/AH5T_bdV4RYBIwWn4RyjxYqEGqr_tShmQJwRAlcDT4-uHWhCJVwTs-jn-k1tpfdipcp4NIrPuSp60jIcn-RnTdxypAKAJrD2BqPLtn-Pdc5bIaMWbBODSJEGQ70juwewB5X6YhXx_49akfQT1uimcNPlpxkUdZkXmpPcx8xhoI8/hISBPax9qaeBQYquGmb1lEEpjN6tnPl64neKqCvDJlw",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/zfhRAgGluN4POdp4uyYZzA/cRPC-aDPn7UpWX2twruViGdU0vsx5utIYsi7fOnRogybdU05AddXFxGQOuGBeSbNkRpjI7RQgafQpXCV2ud7LTVvXozfLcNHy39LchDEuVpBeFfFpsaqP8VpcleK96ZHZi9YfksG5TYAItViASRf3ShLm-3dYQFiopDQk4G4S-k/wkGqY8ibli_sZREHfbDH6XaN2OrIANR5LR2gpRU6vs4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/lHDb86t5Tu3LOhIahOZieg/rEbCoY3NmrcDtDxtt4HDc05nYrG0Ed4sPbLBiVDt95Iod714PO1nljWploK7dI4lefG3N7C1EmQSyjL_U3-VQhpYikjkxceSZqss_GA5IqFqPbGjqDMdUGbGqKHsG5KYJqvipQRgH3RQfJxP8jYKzBaokmyfJ2S2CGXMVX6M-Pk/CdpAAm6zRBNT5p58u4KROr5MRJuHwaTrd5DvXFNex1U",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/oMGPGfrIGicCvZVgqDiLbg/qTkM-zbtJXGbFdThMqFBNdHV4BprFj2kBVjUBQylIjfcScUqIVbv7ZGDsH_sBVa1ATnVGBI4zD1-GC9GDUgXMnTsp5NAmS2lCUgNMRZTfnIT3jyuEhyD_B60LOH6NHnrwKJAH3ENLM3WIa-WSC059IrWtsx9yVuc1NVZThFX-II/9hBI2k6jypyyiI9BuE7nQCocoV8PIL_7xBFp1su4vcE",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/o8s4J9ndlVm4NZZ8gpJtHA/avLuwCaypWlGSVt_fpNEwW2s6T5dDNrIp_ua7nnHsorkraMVPlQYgXRzJzKOKcoNcglBIFfNP2MzAcwS3WApRQH4ZKBuc9T4ad29JEZSdNbh50FkFLOo_qDralYFM6OvTli-NaPSJYA51JLSrlkyVEVCmf8Ci6kP7fwT3cOe0sI/zLwQPq61FwUS4wKcSlOCqun2JqsYqjwPI-BUFs3QfII",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/FkfeR8FpVzNDaiire_DXow/F4PiWc9RfkRItpPt0rTu54eWK382Tz1LZje8vYWENg3eaXt7mVb9EZDY_y9G526dhVHVhC9hV7qTo27A_cSTj02feHs70j58v_-DUQepj0A_WmOfN5ygCksO3esfpz5wYJ2CSn0sNoaFDRv7JwdPMrXNGQ16eToxgCoyzfzktTw/vYTE4OOCCfwJ40yxwQS3z1oNROqdVvURcPfwpoA3XY4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/8ke-9VLSSAz2ZnUPJO3nTQ/aLSX19WoGCxAtMKXCumypUlbjSTf1JHq2RgA91_J5UDi8fGNIDbLO5SJd03_tbR6BjJmHBPTltrWFLR4Y0zGmv2gHqsfRt_DdxbxdNA_7N5Rn2EoCUqyCE0HpwoYWnmsd38OXelC8ynq4wcX-RL5I5zWZeAYKR8DBDCqjBEoB84/xjiYx5zc7IF-j8YViUJrDy0idRfRTwkoyidc4ldXFR4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/P3fJ5VMJL-lHmXN-OG-Gng/lcpjxMT7ZIB2WCsdE8QATZwrsImOXuiP1HWA8uDhEvYicTNI7kUVNQgslFb-PvjTi-MkOYeYknCyndX2Yx-AhVPqOIGj3JxxrVvTdBHYJNawb4UJpnDuBs_Z3JQmIC7ZmWh38p4WTBbGnZcEOD8HviDqYVd3vyGAZi3PY7527y4/MUMDFK_LfbpONgUezUxXuCikcdN7UkakdBRTXGeYOZs",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/N-gEVgzN11f4_pNxaMyAMg/DV_nPoay7R-v6lR6Y1DcL4IsSzvrEwL9Qg4n29czreagkbM6Fpgq38hjEBfMsrnEigeqntK5hnnIqLuVqdylnbT-FmjJJQQLZ2sARfiRezblyKn1a-YRuyRSNwO2SLwVo0f0dCMKpDKT-3PE9plr8VieL6nuX7wub21l_2iCg98/SoJ35dp2JuLdAePA9ZHSiSkPKRpLVpPyrBQJez_1QaM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/9f_fG6UGN3aq6vuY9owLNA/hdrrYA-ow1uh97wqZIQ1VY3qMf-X9R__1iQxk8Y_y9Q38ag-ap14avk_eB_9KC_TY0c0O9cH0UodNpHj-ekb4QHEOAW6uekPqzulm5GJDBnj3lFNiyD9hwwFVfH926ZxdQ2A0WG5dG2tQZBZoVvLhIK7xveNTxBk28TPoImGLnY/00xvAbTz78idKTenKrx875YF16M6n1W5g9zgiljyND4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/oGrn0GvkjrFkWybioua8OA/U8-sJWagZMVDHimGDlokfch4NPVwjZBoFlNhlBIKgTvy3ZrtutdoPflFS2ln2iqd79FyL0XokavRbEZKeQotJKVkbjviqKTHjwXoFwRNRiCpkm0fPpBuq-R76T3cWS_XVcHpvloF_XxYfPExMdgoX1oH2iSRky1PmE2nTfA058I/o4YCLXsAry-QPAUcvnOS_IyU1ixw70gsxuZo6Bm3BCA",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Dw6XUVpS_tovuJahCHf6jQ/VYVxkwKIgdGSQ-XmnWFaiEqI8eI0dBR1WUoB1-XwVNLgwe9LXx-oS4GR4vMVTOlkJ_MPGYryVjtNUMu9iv39pStCB371dcfjo65al75n_pU8ixHRFjoLEyCl4vEERsw9gQXBvbt1J2Ee_FMydhn5uaQ8XzqnI9PSZGt6TjBC1p4/J7BNjmuYPi1VM8WTlkssS_y6aZRyU6XtTHvB-f0q8OM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/xsbh6UmXJEmokQwyzN18og/BRy04vX20JZEzAUKagJxLZSieqHcdVHdwD3ffCDfkL8abl0HT6iArLj3UNgA0d7VG7uXJTAs1-euqF5N9ItzFyLj7S8-4Y4uRRO5YnrGQ8aYVFPP3b3NNdCorhCCC1cGzE_LM6UymYFjD_PQWYg_ogosRmJGi3TlNkYjwkfnbKI/RKGWRf0edolbwiAYeChDMNTj_gyMW204jxoK35GpPHI",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/PV712jJZxBqVufs_sX6k_w/o5OIVUU51wCkkuuBBeBBqLjD0694YpqbjhThynI9DZgRi09KdoO1TsWIXJmvOqeNAIH5Q1KkCW3zsxIREPMAIgShKQYg7MeMT0NhiGOWePSrLgEX2ZNEXj3LuRJqtusZxGPze66tXTYPKTAFzEY9qdTm3hB--ZwxKD744UngVVk/Pox2X5nYm79WznYOxlXTaRRH_CUhOC9bx3f3D2sM0Jk",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/-Hc1q2MR4xI94nx-vx_6BQ/SvuSYTL2h5dYZZcG7e5l1EE4b6SFgXK3BxybtlJDGiU1Kjd-4aQc17g2J7wetiGZzEQD33FKB13IrrTQUN5XazAUZarbOwH1I3wrTBCqjaEY8ueXCCuNCrOYkl_YIoyqBHdfVhHPQ3pbeQGDMiwpLkSMS6sq6-hPA-z5rQtTs0o/G2OFp25NOb-pCLCmfEQNL4PmDEFPXQvRPKRSrghJ-4Y",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/DsoldABkUnVLb-s0bzA-kg/TZswvzWq4syE1O_e91vw3drfXiTfbhNbHLk-O6ncSVnGfK5M7jayz0IQQnXY_pHg98Mz9nnjZt8AfNXbhWzLEYWz2SojYHLrHP5AwXiDDa8zKp-69nl5gJCbhT9Vz51ktNrCtp2a-dvcitODQxnm9EgOKYnKGfVHA7xgTVj_s_s/xo-hdDKvdfmpNKvCXaYLjai9dV1IBFYIjMt0keb4uKo",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/CfOqPxkm22687P2WThROCQ/0buyqNcWaWDNoQj4-aJFkqukQ4WbEC_WqM3ycjC1x_miwykE6qLRn4rbJaG3jLK6npCqELlTe7vo1bEjF1ERREzWs4TJgiTe4RJl22b7aKrD5CWBXC5tCs7CSRwg6V3snASZJnzYrIBOZ7IPt1K7aDQn-wdwINsJFkLYs0NiwRE/czdYlNtoDOIyz-QqjDdJuKfTO3JX45QJfr6tEF_K4Pc",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/58tTAmCsAqjnNwi6veoBxg/9CBWlxSuMUv6gYN6hAPXoXNj90CmAiCEY6Qe5Hi59iZ5pC5L1yMQujuIZfy9mpvwgWN1EYCoqLBgKCMu63BWamU15R3RIqjvMPFCSmptcpnaQR-0lWnzzpS_6wEgmviektCaQNYV0_UUwsqXv2x4YAD4FPRV3n9vs2s9o30JM2U/2otLIWOB6WnMp-8XgYQTWsnbQds_jzFStWrFsl2KOho",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/YGTzvz9u_rfcnEMPIFBICg/NNp96KGOB2w-vRycq0fS0Pj5tlPERDvnwSmz-ox9e7kMC2T1tATO7HesVm6Q0lhVFd8dKSwcoL57PMmV5-ebx4Brm9wSsGH7OmlhSXitCdwIlxCoHYAUSrpwMFVZXarm_9UmtaCZcm_s1KgneZGljGGVaVdCThyK5JhBowmHcxA/F6BqC1USYkJV6XpaQgZ_bT_iqdrlaz_MIJUSk1fAGwg",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/7rcyVKFhX5qMh2majtXLHQ/TqmCkh5BOgjWbn-T2q8enP3xoHof9bAS5yOuN1S6MbPuznNVIr5aEm2UKfvJ697wkckC82wvXZSI4BPv319SYVV3XXmZdpUiE6446HMQLOU56aYKTIMyTs6Cb16HcmFIjojfQic0ZYXTMHAicXfz_y5FInmqH-81CdoapBZfH08/av_uyIxIIFNxaB6-vi3T53trta7ZU1gBcxHiWMPlDUs",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/AaWgebbeczP4Gb4ib8EZTw/_YUXKOG-rAn18tzjC7ioVVKFuNVhxHHmLV2uhQsT6kwFbafSHNSeetoohgMxX8j8p1g0HzB4AvAZaENPW_3gXgIJ8Pl_JaRnr1LgFWZXDtvXEORo71pDYXoaG-d2e6toTCyTwWN7QInXTP74rtaoNqqoAXxx4FyJJNJpsjRdxnU/UoWs9x2iPU3ztmI7MS-1aSf99ygJcAgTgELdbzM2vUg",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/2BVxC-Zxagx1moG5u2inQA/_eB72b4uIvfUvMPBB7kZuxwzLmGxgXqKTR3Jlf1cQnQOpK7BD5q4m3aQlJI7pCSzjdeKj24qsa4kfwl9Zp-5BCTvkyPkiacmZOGhInSuZH9hmGKWRTZ0I537IlU0FEWI0jnso89YRyJfaHWXm0L5a3TC9cY5tZDXESh6o0Uedx4/FIh3Ia-s9DrdHKtM5IUs7odlmSaK3kOemS6ckQFWRU4",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Y8B3suNTaoY00ZnRkOseLQ/L6xmwS5g62qCqslQVtd0v0e0J_OAE4V3GR7XD1YZvKOXSTyEdFFugnup4aJ5Tnp3TmfzUrt-wbw5ZstwgFEUgvalyQiCrvam8HGqQfY2JSgXRYtgzRqqPCp477sit76CxM8Sn7qnN88vgiamPCpe2gryMMNNV0pGhlYVBZBIUoM/_gaSWfVDtt52jpSbpme6vYEwS_xEdOGriNJyoc2vylI",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/XZrizDyzV56pDaDRf55YHg/6jmFqng5zX6jhXiHsNDLo47E24-ccBtBFRbqKrgHEnGYQCbQm4XbL8HZRxau16QG05aahoY_Ske5yPs3gRNlL7LKWAICi4IhmPaCoApqLllR5iCPyZnHxL4ZFM4p-9Th3RSax2iamq7N8kXrPWfRWhZ-jHPbKYqgmqnp3JsjA1M/4ZJjf0DbAgLaJdDvuQH8FuJVnT_sXBd4MbA_9iIFC00",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/pT_gWWEtUJy4QsPtaiSKJw/a5QSxOpIr288Bv5fKqfwCbvRpiN5OdLxVbcf52t1VTku0RRrytnTxzTTb5ej8fsDs2XymM0_22UFOnx00HQQaveA64zsaLl9ff-A99oYdbDjPfRZmPKJW3nw0UlER2loEeD7sg4-qAWsoqnPQ2jY0GmSjLXT7ZeB0e3gDv-6lGQ/gw0G3KIijbGQRXmZ-4WccpIDUCERtIMDfHEai91nO5A",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/hULfBCrvyRJZfdXkmLHNug/gaFtXLtIs22xrpLvVra5fMlNuKbnKxnYMjqSTEmG6zt0Rmoqt5hxrScc3iUbxeW31WQmJnFy6VB5Fhhdee4YvGNKjHRFXrzmJBsETDnXewDUR_HLh_ti_pgfSwgcwdILDTNjp2vPJF6Lyb49EyO4IwvS1e171ZImvLPk28bq7QE/1EirAL-dOT_4On-94B0Sgf-OYC2DxkKm4qCTEbJ4ADM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/439sMVlPgXvj_f9eMh68NA/smtzHpeE17Jxoa4sP9i3aWYBUIMegKIrmFM_Jj-ZfELSVxVJtjbcE9MxP-Dy8IQ7Vz-foAOXOnRSsaa-O3G8uPx2HURVBPDdvu3yaGjdaSBI0YAkuh4S0At_iqxR46CMwFNXo-TjOxrYDE7d9BAx-MmVCb6I9s9MZu3juFvImgI/HMq8SR9ibUfScZAzbxyoQ2fj7sHW0JLN-tN2LE0qcu0",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/7xfnay8S84ntJhJnBPhnWQ/7n2uH2GWKBGsamo4H1FNMSOQtRwXkzihDehbkm6LnCWH_RBQVf0j2hqsqrCXKjJsqt0RT2dKSZN8THbVX5ufarZjsAtt3zT8VJIgJTLTGh7muHBrAEP_fz43XJF-fgXygOC0usA_ilLujp5ucrqiQBcK8cV70Noe_tnP1sSUxnY/i8HhUS2tAgUHs-poCPymRbL9I0_ebnHIpxZLTbRvLQc",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/lzrlQtW_PhYYhB_bmYNYMQ/qKdhYV805wk38sxGKIhJ4kqovTon-WOlWjWFLrkqpXHkI17j-In1Yjs_MK6V0VH3du1y0NqdPsRAYVaoP6B6Ym_DYHQtZ-ZSNppp3CKYN1RBUk7gEPMcb9_9HIwHXwOJgwzshyw6rzhTzIplhBk6Va9v8C0ZTwv_9UzRmp8-IM4/DdhmgdNsHBBN0bhdilgSHWxmKlv5ovm0bKf2omhyRng",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/eY8cHgprBFCd083YTgi8sA/77cKTdvWp14LAwt0y6_fgDkul_Xhd_v1gx1pUghbJjEA2sMIOg9zhK5Txt_gbJLN-MLHriFT-xf49H2wL2OyYtdkIqIEUG8heWOPi2v-m1NC30ddLwHV8bhXllNEv5_Df1GYbNrPd4-r88sgC2aygOC1wJ1SAF6Pq0taNCp440M/CtdYPH_cWLp2eoj8FixSw9WXkXNFfc48KHiuV9M4s-A",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/8XcpvXYJOL9OzmHlt27csw/QrjUu96AYp9t1zT5u34Ya7C8ff3uCSi2Y4i8G1FMDaWg1ud9sRwDLjUu5iGnrhg2VVcFWJUIrGttk75DyM5OOkZB7cBLsGnHgNwMV-2Vb0w5SWA0o2FsyQs5bjLKmO-NCKZJBlogwM5WGibHBGrZ12np4NbyGji2llZmcmD9_4a23jAOe5dmDNmMZnrnNzlZ/P4p8RMOAMKLQ52yERmivecuJzg9bl3CrjLSST9nAZUM",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/bfiLHUHlYer9DYsPhkNGFg/eFD7TptWBYbPtrLNIfemFe-glrhFerc7uQ8q5jnCj50nNjppqunmx7O92AmZ8rrlKEkQ6SGQQEG_ttYrpWgmmJxjCPPlkbTHO-BuiwnaBLdPpJg7wXoz31EYJdcBgtCjfw56kuL1wJKfTMSvgHdfhxiFZeknYOjV_UjmQATnzVMwMo7YlrivBHELN53cKt2Y/FpOUZlAox75czPmf5hTss_feM-A8EdGKi4YbQwIlTac",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/a0LxmZy0LSY21hDmdgjJ-Q/RKnGnBNYimZjkIKkM51wJXzrz8cJSNFCQPKemjMV64lfgLg-vYswFGMElLDf2o2PsKRLWw1J63k1F4IBvbrtoN2Ygyoaq8dyiOS0d2BABpPc5kqmCn2XEeLZUZPzjd-z738ibFaUi5wtAnhMgF3Mp_xpcy1A05E-caKGn89Y27Y/yd0z8zJqNKVh3BW9MI7sPCxvjZW7nNwFZq05_oFbWao",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/8ynmjl3jaFqy8zRHO4bY5A/hk49CIzhnm_1k3RHx42QtfLPRoSiJT9MclDXGRMrAWjcvn7MQ5sZbf9EfhnSpEl1tUfNEL50KaqCiT63G6J_CT3IbuviALNC4FpHK9jPktKznMuceAaF47FWYDhw2sXrGJzQo5tA0OW8pL1GinQ43mmLziB76mbG9t2Ks3-CBtk/3ihOIHRT_uHEjZ3nce89Q3t5E8_hLtjTzIIScLe779U",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/usz5caz6plyPe5p13W3Kqg/qsZMW7egJSDysWj1WdwhrVYtA4L5cW0aS849gHdTU17AQGqhevr6Tf3KuykQMSmUVq1cqK258uZ1AlpQogyGbRZ8V_3CsrWrI0S5YawdvcwWTMPuPMKpADR94uuD85sNDf6W6RliEdNAC72Y3XY9kg/bSiAiHgTp0PfQ3R1fJADuaF4H_ROEGUv_SygpxXYW9g",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/Q0lZI8U72JvrUnwW2S3wvA/mcozKUwGEDtxdzxCP_d3wJBuU2WSiNiHn5YFXNWct7oNEjf4tDx15heoT7u_eRK0-dA7KAHrzdFur8Rtkyf-PNGzdV1gz7eWoevyvO-hBctFT0o0XsagFy3hZ6lDLdRSIa-9OWJxCSCGeBAFbeyY9A/-23yaMI_Xr-4toYLMBlO-4VMqpCF7RekFOw1sjGDN7g",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/OrgTqxbk_nhXEb9DdSOSzw/6vIseFzK4s-crLGB6Dw_XeKN7_gTRFj8jWGV7IAq6Tw_Vlx0rQPMOuET2TToDl_ErGwmS61-J2gKZjzGDwwo98Icvd_L_5apBE8klz42LE3F9dg2ApTbhHEy6O5fcg7qeSgv74p2eX9tgA10zTeadg/nK4uGfm0zgpMbJnU7zxTxQuC3uI4dFFF7W9OsX738oc",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/tIUyPR9Mtd6hIOTUZPWx0g/TU8tRdNv5B0HrHTMbyXBL1HxntIbQPTGwr0RSPP2pdecraRZlcu9W8rtP7ayLrOGSZrfE7LGRnVukd3_-bxrYC5M_O-6x4o7G6yoTBL1M9Z55IKVhrEnSFtsGUsxLC5GjflyDb4lDDnJOHE9S7_7GecXxUIh3bZMJRO8w_tHUw8/WY6WnTy54SEEsoJXs9XP3F5GuVePaxfoDkvP67TwNJI",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/QvEtKoFQz6JwY7efg7VRZQ/KWv8E5l0qTstTKur0CH1ejADdoDO7Jcb7K_VYBhvaxcqgdbG_jjYjdTIq3jBUFShzWQCP2zG7ByYip_8Ta8jbvDJSrzWNzmLd-f9idsL898D-F0Grljhoo5vr3rvPFxJy81XRJjuU2lYBbLnTQKVW6PLU73M9jrLeHzivbJovpk/tF876dmv8SBkLjOjFYe-f1vCzur5WKXKcaTFtKiLHV0",
+  "https://v5.airtableusercontent.com/v3/u/55/55/1785110400000/ot0sKZnfqU93kAvdrMXAKg/92jg5AsnlK_gu4C3nkGEGqjFXSWFCoG3zrOBXVvXUXGEo9L5noAaUCK0itxDmBksx8qb7mBTR26s2wlFEtBVtg2JmA_yy2QPd5efWu_AeQyYzXFYQrV0WeMi5qPk6hCogdpmj6FCzTTi5qKtNijLRWAHGCzu5GTvrwbkjxL-1-g/nYNI_hcoCPdibufdG-GD-IqK8X77-5h51PrCcO0-yMo",
+];
+
+const gallery = document.getElementById('gallery');
+urls.forEach((url, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<img src="${url}" loading="lazy"><a href="${url}" download="photo_${i+1}.jpg" target="_blank">Download</a>`;
+  gallery.appendChild(card);
+});
+
+async function downloadAll() {
+  const progress = document.getElementById('progress');
+  progress.textContent = `0 / ${urls.length}`;
+  for (let i = 0; i < urls.length; i++) {
+    const a = document.createElement('a');
+    a.href = urls[i];
+    a.download = `photo_${i+1}.jpg`;
+    a.target = "_blank";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    progress.textContent = `${i+1} / ${urls.length}`;
+    await new Promise(r => setTimeout(r, 400));
+  }
+  progress.textContent = `Done — ${urls.length} photos downloaded`;
+}
+</script>
+</body>
+</html>
